@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YouTube Transcript Tool</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    input, button { padding: 8px; margin: 5px 0; }
+    pre { background: #f8f8f8; padding: 10px; max-height: 400px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h1>YouTube Transcript Generator</h1>
+  <p>Paste a YouTube URL or video ID:</p>
+  <input type="text" id="videoUrl" size="50"/>
+  <button onclick="getTranscript()">Get Transcript</button>
+  <pre id="output"></pre>
+
+  <script>
+    async function getTranscript() {
+      const url = document.getElementById("videoUrl").value.trim();
+      const videoId = (url.match(/v=([\\w-]{11})/) || [])[1] || url;
+      if (!videoId) { alert("Invalid YouTube URL/ID"); return; }
+
+      document.getElementById("output").innerText = "Loading...";
+
+      try {
+        const res = await fetch(`/api/transcript?videoId=${videoId}`);
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          document.getElementById("output").innerText = "Transcript not found.";
+          return;
+        }
+        document.getElementById("output").innerText =
+          data.map(x => `[${x.start.toFixed(1)}s] ${x.text}`).join("\\n");
+      } catch (e) {
+        document.getElementById("output").innerText = "Error: " + e.message;
+      }
+    }
+  </script>
+</body>
+</html>
